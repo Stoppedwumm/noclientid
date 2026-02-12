@@ -1,0 +1,13 @@
+{
+  "itemGroup.noclientid": "Example Mod Tab",
+  "block.noclientid.example_block": "Example Block",
+  "item.noclientid.example_item": "Example Item",
+
+  "noclientid.configuration.title": "NoClientID Configs",
+  "noclientid.configuration.section.noclientid.common.toml": "NoClientID Configs",
+  "noclientid.configuration.section.noclientid.common.toml.title": "NoClientID Configs",
+  "noclientid.configuration.items": "Item List",
+  "noclientid.configuration.logDirtBlock": "Log Dirt Block",
+  "noclientid.configuration.magicNumberIntroduction": "Magic Number Text",
+  "noclientid.configuration.magicNumber": "Magic Number"
+}
