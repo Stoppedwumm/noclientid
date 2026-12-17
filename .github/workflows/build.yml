@@ -28,3 +28,10 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
+
+      - name: Upload NoClientID JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: noclientid-neoforge-1.21.11
+          path: build/libs/noclientid-*.jar
+          if-no-files-found: error
