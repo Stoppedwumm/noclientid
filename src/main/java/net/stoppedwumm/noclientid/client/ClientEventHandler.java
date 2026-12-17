@@ -10,7 +10,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.List;
@@ -25,15 +25,14 @@ public class ClientEventHandler {
     public static void onJoin(ClientPlayerNetworkEvent.LoggingIn event) {
         isConnectedToServer = true;
 
-        // Use Minecraft.getInstance().getUser() for 1.21.1
         String uuid = Minecraft.getInstance().getUser().getProfileId().toString();
-        PacketDistributor.sendToServer(new ModCheckC2SPayload(uuid));
+        ClientPacketDistributor.sendToServer(new ModCheckC2SPayload(uuid));
 
         String mods = String.join(",", ListerUtil.getMods());
-        PacketDistributor.sendToServer(new ModListC2SPayload(mods));
+        ClientPacketDistributor.sendToServer(new ModListC2SPayload(mods));
 
         lastPacks = ListerUtil.getEnabledPacks();
-        PacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", lastPacks)));
+        ClientPacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", lastPacks)));
     }
 
     @SubscribeEvent
@@ -48,7 +47,7 @@ public class ClientEventHandler {
             List<String> current = ListerUtil.getEnabledPacks();
             if (!current.equals(lastPacks)) {
                 lastPacks = current;
-                PacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", current)));
+                ClientPacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", current)));
             }
         }
     }
