@@ -16,7 +16,8 @@ public class ListerUtil {
                 "fabric-api",
                 "fabric-api-base",
                 "fabric-networking-api-v1",
-                "fabric-resource-loader-v0"
+                "fabric-resource-loader-v0",
+                "clientid"
         );
     }
 
