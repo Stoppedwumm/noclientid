@@ -18,36 +18,51 @@ import java.util.List;
 @EventBusSubscriber(modid = NoClientID.MODID, value = Dist.CLIENT)
 public class ClientEventHandler {
 
-    public static boolean isConnectedToServer = false;
-    private static List<String> lastPacks = List.of();
+    private static boolean sentCheck;
+    private static boolean sentMods;
+    private static List<String> lastPacks;
 
     @SubscribeEvent
     public static void onJoin(ClientPlayerNetworkEvent.LoggingIn event) {
-        isConnectedToServer = true;
-
-        String uuid = Minecraft.getInstance().getUser().getProfileId().toString();
-        ClientPacketDistributor.sendToServer(new ModCheckC2SPayload(uuid));
-
-        String mods = String.join(",", ListerUtil.getMods());
-        ClientPacketDistributor.sendToServer(new ModListC2SPayload(mods));
-
-        lastPacks = ListerUtil.getEnabledPacks();
-        ClientPacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", lastPacks)));
+        reset();
+        sync();
     }
 
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
-        isConnectedToServer = false;
+        reset();
     }
 
-    // This replaces the ResourcePackWatcher from Fabric to detect pack changes
+    private static void reset() {
+        sentCheck = false;
+        sentMods = false;
+        lastPacks = null;
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        if (isConnectedToServer && Minecraft.getInstance().level != null) {
+        if (Minecraft.getInstance().level != null) sync();
+    }
+
+    private static void sync() {
+        var client = Minecraft.getInstance();
+        var connection = client.getConnection();
+        if (connection == null) return;
+
+        // Fabric can announce individual play channels after login.
+        if (!sentCheck && connection.hasChannel(ModCheckC2SPayload.TYPE)) {
+            ClientPacketDistributor.sendToServer(new ModCheckC2SPayload(client.getUser().getProfileId().toString()));
+            sentCheck = true;
+        }
+        if (!sentMods && connection.hasChannel(ModListC2SPayload.TYPE)) {
+            ClientPacketDistributor.sendToServer(new ModListC2SPayload(String.join(",", ListerUtil.getMods())));
+            sentMods = true;
+        }
+        if (connection.hasChannel(PackListC2SPayload.TYPE)) {
             List<String> current = ListerUtil.getEnabledPacks();
             if (!current.equals(lastPacks)) {
-                lastPacks = current;
                 ClientPacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", current)));
+                lastPacks = current;
             }
         }
     }

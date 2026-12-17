@@ -28,7 +28,7 @@ public class NoClientID {
     }
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar("1");
+        final PayloadRegistrar registrar = event.registrar("1").optional();
         registrar.playToServer(ModCheckC2SPayload.TYPE, ModCheckC2SPayload.STREAM_CODEC, (p, c) -> {});
         registrar.playToServer(ModListC2SPayload.TYPE, ModListC2SPayload.STREAM_CODEC, (p, c) -> {});
         registrar.playToServer(PackListC2SPayload.TYPE, PackListC2SPayload.STREAM_CODEC, (p, c) -> {});
