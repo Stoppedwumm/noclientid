@@ -19,7 +19,7 @@ import net.neoforged.fml.ModContainer;
 @Mod(NoClientID.MODID)
 public class NoClientID {
     // Define mod id in a common place for everything to reference
-    public static final String MODID = "noclientid";
+    public static final String MODID = "clientid";
     public static boolean chartsDisabled;
     public static String version;
     // Directly reference a slf4j logger
