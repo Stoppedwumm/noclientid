@@ -8,20 +8,21 @@ import java.util.List;
 
 public class ListerUtil {
     public static List<String> getMods() {
-        return net.neoforged.fml.ModList.get().getMods().stream().map(mod -> mod.getModId()).toList();
+        // Hardcoded list to emulate Fabric + Fabric API
+        return List.of(
+                "minecraft",
+                "java",
+                "fabricloader",
+                "fabric-api",
+                "fabric-api-base",
+                "fabric-networking-api-v1",
+                "fabric-resource-loader-v0"
+        );
     }
 
     public static List<String> getEnabledPacks() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.getResourcePackRepository() == null) return new ArrayList<>();
-
-        Collection<Pack> enabled = client.getResourcePackRepository().getSelectedPacks();
-        List<String> list = new ArrayList<>();
-        for (Pack profile : enabled) {
-            var title = profile.getTitle();
-            String literal = title == null ? "<unknown>" : title.tryCollapseToString();
-            if (literal != null) list.add(literal);
-        }
-        return list;
+        return List.of(
+                "vanilla"
+        );
     }
 }
