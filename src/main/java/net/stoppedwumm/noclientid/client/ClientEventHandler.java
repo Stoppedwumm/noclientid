@@ -1,6 +1,7 @@
 package net.stoppedwumm.noclientid.client;
 
 import net.stoppedwumm.noclientid.NoClientID;
+import net.stoppedwumm.noclientid.records.VersionC2SPayload;
 import net.stoppedwumm.noclientid.records.ModCheckC2SPayload;
 import net.stoppedwumm.noclientid.records.ModListC2SPayload;
 import net.stoppedwumm.noclientid.records.PackListC2SPayload;
@@ -20,6 +21,7 @@ public class ClientEventHandler {
 
     private static boolean sentCheck;
     private static boolean sentMods;
+    private static boolean sentVersion;
     private static List<String> lastPacks;
 
     @SubscribeEvent
@@ -30,12 +32,14 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        NoClientID.chartsDisabled = false;
         reset();
     }
 
     private static void reset() {
         sentCheck = false;
         sentMods = false;
+        sentVersion = false;
         lastPacks = null;
     }
 
@@ -51,7 +55,7 @@ public class ClientEventHandler {
 
         // Fabric can announce individual play channels after login.
         if (!sentCheck && connection.hasChannel(ModCheckC2SPayload.TYPE)) {
-            ClientPacketDistributor.sendToServer(new ModCheckC2SPayload(client.getUser().getProfileId().toString()));
+            ClientPacketDistributor.sendToServer(new ModCheckC2SPayload(client.getGameProfile().id().toString()));
             sentCheck = true;
         }
         if (!sentMods && connection.hasChannel(ModListC2SPayload.TYPE)) {
@@ -64,6 +68,11 @@ public class ClientEventHandler {
                 ClientPacketDistributor.sendToServer(new PackListC2SPayload(String.join(",", current)));
                 lastPacks = current;
             }
+        }
+        if (!sentVersion && connection.hasChannel(VersionC2SPayload.TYPE)) {
+            ClientPacketDistributor.sendToServer(new VersionC2SPayload(NoClientID.version));
+            sentVersion = true;
+            NoClientID.LOGGER.debug("Sent ClientID version {}", NoClientID.version);
         }
     }
 }
